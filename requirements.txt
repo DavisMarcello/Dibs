@@ -1,0 +1,62 @@
+# Core dependencies
+Django>=5.1.1,<5.2.0
+python-dotenv>=1.0.0
+dj-database-url>=2.1.0
+gunicorn>=21.2.0
+psycopg2-binary>=2.9.9
+
+# Authentication
+django-allauth>=0.60.1
+requests-oauthlib>=1.3.1
+PyJWT>=2.8.0
+cryptography>=41.0.0
+
+# Frontend and styling
+django-crispy-forms>=2.1
+crispy-bootstrap5>=2023.10
+whitenoise>=6.6.0
+
+# Translation and localization
+django-modeltranslation>=0.18.11
+django-rosetta>=0.9.9
+
+# API and services
+openai>=1.0.0
+xendit-python==7.0.0
+python-dateutil==2.8.2
+replicate>=0.22.0
+
+# Image processing and PDF
+Pillow>=11.2.1
+weasyprint==56.1
+pdf2image>=1.16.3
+requests>=2.31.0
+numpy<2.0.0
+opencv-python-headless==4.11.0.86
+onnxruntime==1.17.1
+torch>=2.0.0
+torchvision>=0.15.0
+
+# Cloud storage
+django-storages>=1.14.6
+boto3>=1.39.9
+
+# Email service
+resend>=2.11.0
+
+# Security
+argon2-cffi>=23.1.0
+bcrypt>=4.0.1
+django-ratelimit>=4.1.0
+django-axes>=6.1.1
+django-secure>=1.0.2
+django-csp>=3.7
+django-sslserver>=0.22
+
+# Caching and parsing
+beautifulsoup4>=4.12.0
+
+# Additional dependencies
+cffi>=1.16.0
+qrcode[pil]>=7.4.2
+bleach==6.1.0

@@ -1,0 +1,194 @@
+{% extends 'events/base.html' %}
+{% load i18n %}
+
+{% block title %}{% if LANGUAGE_CODE == 'id' %}Jelajahi Acara - DIBS{% else %}Explore Events - DIBS{% endif %}{% endblock %}
+
+{% block content %}
+<!-- Header Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h1 class="display-5 fw-bold">
+                {% if LANGUAGE_CODE == 'id' %}Jelajahi Acara{% else %}Explore Events{% endif %}
+            </h1>
+            <p class="lead text-muted">
+                {% if LANGUAGE_CODE == 'id' %}
+                    Temukan inspirasi dari undangan yang dibuat oleh komunitas DIBS
+                {% else %}
+                    Discover inspiration from invitations created by the DIBS community
+                {% endif %}
+            </p>
+        </div>
+        
+        <!-- Search and Filter -->
+        <div class="row justify-content-center mb-4">
+            <div class="col-lg-8">
+                <form method="get" class="d-flex gap-3">
+                    <div class="flex-grow-1">
+                        <input type="text" 
+                               name="search" 
+                               value="{{ search_query }}" 
+                               class="form-control form-control-lg" 
+                               placeholder="{% if LANGUAGE_CODE == 'id' %}Cari acara...{% else %}Search events...{% endif %}">
+                    </div>
+                    <div>
+                        <select name="type" class="form-select form-select-lg">
+                            <option value="">{% if LANGUAGE_CODE == 'id' %}Semua Jenis{% else %}All Types{% endif %}</option>
+                            {% for value, label in event_types %}
+                                <option value="{{ value }}" {% if event_type == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Events Grid -->
+<section class="py-5">
+    <div class="container">
+        {% if page_obj %}
+            <div class="row g-4">
+                {% for event in page_obj %}
+                <div class="col-md-4 col-lg-3">
+                    <div class="card event-card h-100">
+                        {% if event.event_image %}
+                            <img src="{{ event.event_image.url }}" 
+                                 class="card-img-top event-image" 
+                                 alt="{{ event.name }}">
+                        {% else %}
+                            <img src="https://via.placeholder.com/300x200/6366f1/ffffff?text={{ event.name|slice:':10' }}" 
+                                 class="card-img-top event-image" 
+                                 alt="{{ event.name }}">
+                        {% endif %}
+                        <div class="card-body">
+                            <h6 class="card-title">{{ event.name }}</h6>
+                            <p class="card-text text-muted small">{{ event.description|truncatewords:10 }}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar me-1"></i>
+                                    {% if event.event_date %}
+                                        {{ event.event_date|date:"M d" }}
+                                    {% else %}
+                                        {% if LANGUAGE_CODE == 'id' %}TBA{% else %}TBA{% endif %}
+                                    {% endif %}
+                                </small>
+                                <small class="text-muted">
+                                    <i class="fas fa-eye me-1"></i>
+                                    {{ event.views }}
+                                </small>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a href="{% url 'events:event_invitation' event_name=event.slug %}" 
+                               class="btn btn-outline-primary btn-sm w-100">
+                                {% if LANGUAGE_CODE == 'id' %}Lihat Undangan{% else %}View Invitation{% endif %}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+            <nav aria-label="Events pagination" class="mt-5">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if event_type %}&type={{ event_type }}{% endif %}">
+                                <i class="fas fa-angle-double-left"></i>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if event_type %}&type={{ event_type }}{% endif %}">
+                                <i class="fas fa-angle-left"></i>
+                            </a>
+                        </li>
+                    {% endif %}
+                    
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if event_type %}&type={{ event_type }}{% endif %}">{{ num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if event_type %}&type={{ event_type }}{% endif %}">
+                                <i class="fas fa-angle-right"></i>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if event_type %}&type={{ event_type }}{% endif %}">
+                                <i class="fas fa-angle-double-right"></i>
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        {% else %}
+            <!-- No Events Found -->
+            <div class="text-center py-5">
+                <div class="mb-4">
+                    <i class="fas fa-search fa-3x text-muted"></i>
+                </div>
+                <h3 class="text-muted">
+                    {% if LANGUAGE_CODE == 'id' %}
+                        Tidak ada acara ditemukan
+                    {% else %}
+                        No events found
+                    {% endif %}
+                </h3>
+                <p class="text-muted">
+                    {% if LANGUAGE_CODE == 'id' %}
+                        Coba ubah kata kunci pencarian atau filter Anda.
+                    {% else %}
+                        Try changing your search keywords or filters.
+                    {% endif %}
+                </p>
+                <a href="{% url 'events:explore_events' %}" class="btn btn-primary">
+                    {% if LANGUAGE_CODE == 'id' %}Lihat Semua Acara{% else %}View All Events{% endif %}
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Call to Action -->
+<section class="py-5 bg-primary text-white">
+    <div class="container text-center">
+        <h2 class="h1 fw-bold mb-4">
+            {% if LANGUAGE_CODE == 'id' %}
+                Ingin Membuat Acara Anda Sendiri?
+            {% else %}
+                Want to Create Your Own Event?
+            {% endif %}
+        </h2>
+        <p class="lead mb-4">
+            {% if LANGUAGE_CODE == 'id' %}
+                Bergabunglah dengan komunitas DIBS dan buat undangan yang menakjubkan untuk acara Anda.
+            {% else %}
+                Join the DIBS community and create stunning invitations for your events.
+            {% endif %}
+        </p>
+        <a href="{% url 'events:event_create' %}" class="btn btn-light btn-lg px-5">
+            <i class="fas fa-plus me-2"></i>
+            {% if LANGUAGE_CODE == 'id' %}Buat Acara{% else %}Create Event{% endif %}
+        </a>
+    </div>
+</section>
+{% endblock %}

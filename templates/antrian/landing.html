@@ -1,0 +1,450 @@
+{% extends 'antrian/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+<style>
+    /* Unified background for all sections */
+    .hero-section {
+        padding: 80px 0;
+        background-color: #fff;
+        overflow: hidden;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .payment-section,
+    #features,
+    #pricing {
+        background-color: #fff;
+        overflow: hidden;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .hero-section::before,
+    .payment-section::before,
+    #features::before,
+    #pricing::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(45deg, rgba(124, 58, 237, 0.03), rgba(109, 40, 217, 0.03));
+        z-index: -1;
+    }
+
+    #particles-js-hero {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        z-index: -1;
+    }
+    
+    .hero-title {
+        font-size: 4rem;
+        font-weight: 700;
+        line-height: 1.2;
+        margin-bottom: 1.5rem;
+        animation: fadeInDown 1s ease-out;
+        color: var(--text-light);
+        position: relative;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.2rem;
+        line-height: 1.7;
+        color: #666;
+        margin-bottom: 1.5rem;
+        text-align: center;
+        animation: fadeIn 1s ease-out 0.5s both;
+    }
+    
+    .get-started-btn {
+        background-color: #7c3aed;
+        color: white;
+        padding: 12px 32px;
+        border-radius: 50px;
+        font-size: 1.125rem;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s ease;
+        animation: fadeInUp 1s ease-out 1s both;
+    }
+    
+    .get-started-btn:hover {
+        background-color: #6d28d9;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(124, 58, 237, 0.2);
+    }
+
+    .cta-button-new {
+        background: linear-gradient(135deg, #059669, #f59e0b) !important;
+        color: #fff !important;
+        border: 0 !important;
+        box-shadow: 0 10px 20px rgba(5, 150, 105, 0.25) !important;
+        border-radius: 50px !important;
+        padding: 15px 30px !important;
+        font-weight: 600 !important;
+        font-size: 16px !important;
+        text-decoration: none !important;
+        display: inline-block !important;
+        transition: all 0.3s ease !important;
+    }
+    
+    .cta-button-new:hover {
+        box-shadow: 0 14px 28px rgba(245, 158, 11, 0.28) !important;
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 768px) {
+        .hero-title {
+            font-size: 2.5rem;
+        }
+        .hero-subtitle {
+            font-size: 1.05rem;
+        }
+    }
+
+    @keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .feature-icon {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Enhanced Pricing Cards */
+    .pricing-card {
+        border-radius: 16px;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border: 1px solid rgba(124, 58, 237, 0.1);
+    }
+
+    .pricing-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(124, 58, 237, 0.15);
+    }
+
+    .pricing-card.featured {
+        border: 2px solid #fbbf24;
+        transform: scale(1.05);
+        background: linear-gradient(135deg, #ffffff 0%, #fef3c7 100%);
+        box-shadow: 0 15px 35px rgba(251, 191, 36, 0.2);
+    }
+
+    .pricing-card.featured:hover {
+        transform: scale(1.05) translateY(-8px);
+        box-shadow: 0 25px 50px rgba(251, 191, 36, 0.3);
+    }
+
+    .pricing-card .display-6 {
+        font-weight: 800;
+        color: #7c3aed;
+        margin-bottom: 1rem;
+    }
+
+    /* Enhanced Launch Offer Banner */
+    .launch-offer-banner {
+        position: relative;
+        overflow: hidden;
+        border-radius: 24px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        box-shadow: 0 20px 60px rgba(102, 126, 234, 0.3);
+        animation: pulseGlow 3s ease-in-out infinite;
+        margin: 0 auto;
+        max-width: 900px;
+    }
+    
+    @keyframes pulseGlow {
+        0%, 100% {
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.3);
+        }
+        50% {
+            box-shadow: 0 25px 70px rgba(102, 126, 234, 0.4);
+        }
+    }
+    
+    .launch-offer-content {
+        position: relative;
+        z-index: 2;
+        padding: 2.5rem 3rem;
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        color: white;
+    }
+    
+    .launch-offer-icon {
+        flex-shrink: 0;
+        width: 80px;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        backdrop-filter: blur(10px);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .launch-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.6rem 1.25rem;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        backdrop-filter: blur(10px);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        margin-right: 0.5rem;
+    }
+    
+    .launch-badge.savings {
+        background: rgba(255, 215, 0, 0.25);
+        color: #ffd700;
+    }
+</style>
+{% endblock %}
+
+{% block title %}Dibs - Sistem Antrian QR untuk Bisnis{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div id="particles-js-hero"></div>
+    <div class="container">
+            <div class="text-center mb-5">
+            <h1 class="hero-title">
+                Buat <span style="background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900;">Antrian QR</span> dalam Hitungan Detik
+            </h1>
+            <p class="hero-subtitle">
+                Dibs memudahkan membuat <strong>sistem antrian QR</strong> — buat, cetak, dan pelanggan langsung ambil nomor antrian.
+            </p>
+            <div class="d-flex gap-3 justify-content-center">
+                <a href="{% url 'create_queue' %}" class="cta-button-new">
+                    Coba Tanpa Daftar
+                </a>
+                <a href="#" class="get-started-btn">
+                    Daftar Sekarang
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="py-5" style="background-color: #fff; position: relative;">
+    <div class="container">
+        <h2 class="text-center mb-5">Semua yang Anda Butuhkan untuk Antrian Digital</h2>
+        
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-qr-code fs-1 text-primary"></i>
+                        </div>
+                        <h3 class="h4 mb-3">QR Code Instan</h3>
+                        <p class="text-secondary mb-0">Generate QR code untuk antrian Anda. Mudah dicetak dan ditempel di tempat bisnis.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-phone fs-1 text-primary"></i>
+                        </div>
+                        <h3 class="h4 mb-3">Tanpa Aplikasi</h3>
+                        <p class="text-secondary mb-0">Pelanggan tidak perlu install aplikasi. Cukup scan QR code dan langsung dapat nomor antrian.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-display fs-1 text-primary"></i>
+                        </div>
+                        <h3 class="h4 mb-3">Dashboard Real-time</h3>
+                        <p class="text-secondary mb-0">Pantau antrian secara real-time. Lihat nomor yang sedang dilayani dan antrian berikutnya.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-share fs-1 text-primary"></i>
+                        </div>
+                        <h3 class="h4 mb-3">Mudah Dibagikan</h3>
+                        <p class="text-secondary mb-0">Bagikan link antrian Anda dengan mudah. Pelanggan bisa akses dari mana saja.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Pricing Section -->
+<section id="pricing" class="py-5" style="background-color: #fff; position: relative;">
+    <div class="container">
+        <h2 class="text-center mb-5">Harga Sederhana, Satu Kali Bayar</h2>
+        
+        <!-- Enhanced Launch Offer Banner -->
+        <div class="launch-offer-banner mb-5">
+            <div class="launch-offer-content">
+                <div class="launch-offer-icon">
+                    <i class="bi bi-lightning-charge-fill fs-1"></i>
+                </div>
+                <div class="launch-offer-text">
+                    <h3 class="launch-offer-title">
+                        <i class="bi bi-gift-fill me-2"></i>
+                        Penawaran Launch Terbatas
+                    </h3>
+                    <p class="launch-offer-subtitle">
+                        Paket Basic dengan harga spesial! Upgrade sekarang dan dapatkan akses ke 50 antrian per bulan.
+                    </p>
+                    <div>
+                        <span class="launch-badge savings">
+                            <i class="bi bi-piggy-bank-fill me-1"></i>
+                            Hemat Ribuan
+                        </span>
+                    </div>
+                </div>
+                </div>
+            </div>
+            
+        <div class="row g-4 justify-content-center">
+                    <div class="col-md-4">
+                <div class="card h-100 border-0 pricing-card">
+                    <div class="card-body p-4">
+                        <h3 class="text-center mb-4">Gratis</h3>
+                        <div class="display-6 text-center mb-4">Rp 0</div>
+                        <ul class="list-unstyled mb-4">
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>Hingga 10 antrian aktif</li>
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>QR code generator</li>
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>Dashboard dasar</li>
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>Tanpa batas pelanggan</li>
+                            <li class="mb-3"><i class="bi bi-x-circle-fill text-warning me-2"></i>Watermark "Dibs" pada antrian</li>
+                        </ul>
+                        <div class="d-grid">
+                            <a href="{% url 'create_queue' %}" class="btn btn-outline-primary">Mulai Gratis</a>
+                        </div>
+                    </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                <div class="card h-100 border-0 pricing-card featured">
+                    <div class="card-body p-4">
+                        <h3 class="text-center mb-4">Basic</h3>
+                        <div class="display-6 text-center mb-4">
+                            <span style="text-decoration: line-through; color: #999; font-size: 0.7em;">Rp 99.000</span><br>
+                            <span style="color: #f59e0b;">Rp 49.000</span>
+                        </div>
+                        <div class="text-center mb-3">
+                            <span class="badge bg-info">PER BULAN</span>
+                            <br><br>
+                            <span class="badge bg-warning text-dark">Penawaran Launch</span>
+                        </div>
+                        <ul class="list-unstyled mb-4">
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>Hingga 50 antrian aktif</li>
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>Semua fitur Gratis</li>
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>Dashboard lengkap</li>
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>Statistik & analitik</li>
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>Tanpa watermark</li>
+                        </ul>
+                        <div class="d-grid">
+                            <a href="#" class="btn btn-primary">Upgrade ke Basic</a>
+                        </div>
+                    </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                <div class="card h-100 border-0 pricing-card">
+                    <div class="card-body p-4">
+                        <h3 class="text-center mb-4">Premium</h3>
+                        <div class="display-6 text-center mb-4">Rp 99.000</div>
+                        <div class="text-center mb-3">
+                            <span class="badge bg-info">PER BULAN</span>
+                        </div>
+                        <ul class="list-unstyled mb-4">
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>Antrian tanpa batas</li>
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>Semua fitur Basic</li>
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>Multiple lokasi</li>
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>Notifikasi otomatis</li>
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>Tanpa watermark</li>
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>Support prioritas</li>
+                        </ul>
+                        <div class="d-grid">
+                            <a href="#" class="btn btn-primary">Upgrade ke Premium</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+<script>
+particlesJS('particles-js-hero', {
+    particles: {
+        number: { value: 80, density: { enable: true, value_area: 800 } },
+        color: { value: '#7c3aed' },
+        shape: { type: 'circle' },
+        opacity: { value: 0.5, random: true, anim: { enable: true, speed: 1, opacity_min: 0.1 } },
+        size: { value: 3, random: true, anim: { enable: true, speed: 2, size_min: 0.1 } },
+        line_linked: { enable: true, distance: 150, color: '#7c3aed', opacity: 0.2, width: 1 },
+        move: { enable: true, speed: 2, direction: 'none', random: true, straight: false, out_mode: 'out', bounce: false }
+    },
+    interactivity: {
+        detect_on: 'canvas',
+        events: { onhover: { enable: true, mode: 'grab' }, onclick: { enable: true, mode: 'push' }, resize: true },
+        modes: { grab: { distance: 140, line_linked: { opacity: 0.5 } }, push: { particles_nb: 4 } }
+    },
+    retina_detect: true
+});
+</script>
+{% endblock %}
+

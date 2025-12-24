@@ -1,0 +1,259 @@
+{% extends 'events/base.html' %}
+{% load i18n %}
+
+{% block title %}{{ event.name }} - {% if LANGUAGE_CODE == 'id' %}Undangan{% else %}Invitation{% endif %}{% endblock %}
+
+{% block content %}
+<!-- Event Invitation -->
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Event Header -->
+            <div class="text-center mb-5">
+                {% if event.event_image %}
+                    <img src="{{ event.event_image.url }}" 
+                         alt="{{ event.name }}" 
+                         class="img-fluid rounded-3 shadow mb-4" 
+                         style="max-height: 400px; width: 100%; object-fit: cover;">
+                {% endif %}
+                
+                <h1 class="display-4 fw-bold text-primary mb-3">{{ event.name }}</h1>
+                
+                {% if event.description %}
+                    <p class="lead text-muted mb-4">{{ event.description }}</p>
+                {% endif %}
+                
+                <!-- Event Details -->
+                <div class="row g-3 mb-4">
+                    {% if event.event_date %}
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center justify-content-center">
+                            <i class="fas fa-calendar-alt text-primary me-3 fa-2x"></i>
+                            <div class="text-start">
+                                <h6 class="mb-0 fw-bold">{% if LANGUAGE_CODE == 'id' %}Tanggal & Waktu{% else %}Date & Time{% endif %}</h6>
+                                <p class="mb-0 text-muted">{{ event.event_date|date:"l, F d, Y" }} at {{ event.event_date|time:"g:i A" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if event.venue %}
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center justify-content-center">
+                            <i class="fas fa-map-marker-alt text-primary me-3 fa-2x"></i>
+                            <div class="text-start">
+                                <h6 class="mb-0 fw-bold">{% if LANGUAGE_CODE == 'id' %}Lokasi{% else %}Venue{% endif %}</h6>
+                                <p class="mb-0 text-muted">{{ event.venue }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Countdown Timer -->
+                {% if days_until_event is not None %}
+                <div class="countdown-timer mb-4">
+                    {% if days_until_event > 0 %}
+                        <h4 class="mb-2">
+                            {% if LANGUAGE_CODE == 'id' %}
+                                {{ days_until_event }} hari lagi!
+                            {% else %}
+                                {{ days_until_event }} days to go!
+                            {% endif %}
+                        </h4>
+                    {% elif days_until_event == 0 %}
+                        <h4 class="mb-2">
+                            {% if LANGUAGE_CODE == 'id' %}
+                                Hari ini adalah hari H!
+                            {% else %}
+                                Today is the big day!
+                            {% endif %}
+                        </h4>
+                    {% else %}
+                        <h4 class="mb-2">
+                            {% if LANGUAGE_CODE == 'id' %}
+                                Acara telah berlalu
+                            {% else %}
+                                Event has passed
+                            {% endif %}
+                        </h4>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Event Information -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-info-circle text-primary me-2"></i>
+                        {% if LANGUAGE_CODE == 'id' %}Informasi Acara{% else %}Event Information{% endif %}
+                    </h5>
+                    
+                    <div class="row g-3">
+                        {% if event.venue_address %}
+                        <div class="col-md-6">
+                            <h6 class="fw-bold">{% if LANGUAGE_CODE == 'id' %}Alamat Lengkap{% else %}Full Address{% endif %}</h6>
+                            <p class="text-muted">{{ event.venue_address }}</p>
+                        </div>
+                        {% endif %}
+                        
+                        {% if event.dress_code %}
+                        <div class="col-md-6">
+                            <h6 class="fw-bold">{% if LANGUAGE_CODE == 'id' %}Dress Code{% else %}Dress Code{% endif %}</h6>
+                            <p class="text-muted">{{ event.dress_code }}</p>
+                        </div>
+                        {% endif %}
+                        
+                        {% if event.contact_number %}
+                        <div class="col-md-6">
+                            <h6 class="fw-bold">{% if LANGUAGE_CODE == 'id' %}Kontak{% else %}Contact{% endif %}</h6>
+                            <p class="text-muted">
+                                <a href="tel:{{ event.contact_number }}" class="text-decoration-none">
+                                    <i class="fas fa-phone me-2"></i>{{ event.contact_number }}
+                                </a>
+                            </p>
+                        </div>
+                        {% endif %}
+                        
+                        {% if event.google_maps_link %}
+                        <div class="col-md-6">
+                            <h6 class="fw-bold">{% if LANGUAGE_CODE == 'id' %}Peta{% else %}Map{% endif %}</h6>
+                            <a href="{{ event.google_maps_link }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-map me-2"></i>
+                                {% if LANGUAGE_CODE == 'id' %}Buka di Google Maps{% else %}Open in Google Maps{% endif %}
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- RSVP Section -->
+            {% if can_rsvp %}
+            <div class="card mb-4">
+                <div class="card-body text-center">
+                    <h5 class="card-title">
+                        <i class="fas fa-users text-primary me-2"></i>
+                        {% if LANGUAGE_CODE == 'id' %}RSVP{% else %}RSVP{% endif %}
+                    </h5>
+                    <p class="text-muted mb-3">
+                        {% if LANGUAGE_CODE == 'id' %}
+                            Konfirmasi kehadiran Anda untuk acara ini
+                        {% else %}
+                            Confirm your attendance for this event
+                        {% endif %}
+                    </p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <span class="badge bg-success fs-6">
+                            <i class="fas fa-check me-1"></i>
+                            {{ rsvp_count }} {% if LANGUAGE_CODE == 'id' %}akan hadir{% else %}attending{% endif %}
+                        </span>
+                    </div>
+                    <div class="mt-3">
+                        <a href="{% url 'events:event_rsvp' event_name=event.slug %}" class="rsvp-button btn">
+                            <i class="fas fa-reply me-2"></i>
+                            {% if LANGUAGE_CODE == 'id' %}RSVP Sekarang{% else %}RSVP Now{% endif %}
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Guestbook Section -->
+            {% if guestbook_entries %}
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-book text-primary me-2"></i>
+                        {% if LANGUAGE_CODE == 'id' %}Buku Tamu{% else %}Guestbook{% endif %}
+                    </h5>
+                    <div class="row g-3">
+                        {% for entry in guestbook_entries %}
+                        <div class="col-md-6">
+                            <div class="border rounded p-3">
+                                <h6 class="fw-bold mb-2">{{ entry.guest_name }}</h6>
+                                <p class="text-muted mb-2">{{ entry.message }}</p>
+                                <small class="text-muted">
+                                    <i class="fas fa-clock me-1"></i>
+                                    {{ entry.created_at|date:"M d, Y" }}
+                                </small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="{% url 'events:event_guestbook' event_name=event.slug %}" class="btn btn-outline-primary">
+                            {% if LANGUAGE_CODE == 'id' %}Lihat Semua Pesan{% else %}View All Messages{% endif %}
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Share Section -->
+            <div class="card mb-4">
+                <div class="card-body text-center">
+                    <h5 class="card-title">
+                        <i class="fas fa-share-alt text-primary me-2"></i>
+                        {% if LANGUAGE_CODE == 'id' %}Bagikan{% else %}Share{% endif %}
+                    </h5>
+                    <p class="text-muted mb-3">
+                        {% if LANGUAGE_CODE == 'id' %}
+                            Bagikan undangan ini dengan teman dan keluarga
+                        {% else %}
+                            Share this invitation with friends and family
+                        {% endif %}
+                    </p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <button class="btn btn-outline-primary" onclick="shareOnWhatsApp()">
+                            <i class="fab fa-whatsapp me-2"></i>WhatsApp
+                        </button>
+                        <button class="btn btn-outline-primary" onclick="shareOnFacebook()">
+                            <i class="fab fa-facebook me-2"></i>Facebook
+                        </button>
+                        <button class="btn btn-outline-primary" onclick="copyLink()">
+                            <i class="fas fa-link me-2"></i>
+                            {% if LANGUAGE_CODE == 'id' %}Salin Link{% else %}Copy Link{% endif %}
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Footer -->
+            <div class="text-center text-muted">
+                <p class="mb-0">
+                    <i class="fas fa-calendar-check me-2"></i>
+                    {% if LANGUAGE_CODE == 'id' %}
+                        Dibuat dengan DIBS
+                    {% else %}
+                        Made with DIBS
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function shareOnWhatsApp() {
+    const url = window.location.href;
+    const text = "{% if LANGUAGE_CODE == 'id' %}Undangan untuk acara: {{ event.name }}{% else %}Invitation for event: {{ event.name }}{% endif %}";
+    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`;
+    window.open(whatsappUrl, '_blank');
+}
+
+function shareOnFacebook() {
+    const url = window.location.href;
+    const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+    window.open(facebookUrl, '_blank');
+}
+
+function copyLink() {
+    const url = window.location.href;
+    navigator.clipboard.writeText(url).then(function() {
+        alert("{% if LANGUAGE_CODE == 'id' %}Link berhasil disalin!{% else %}Link copied successfully!{% endif %}");
+    });
+}
+</script>
+{% endblock %}

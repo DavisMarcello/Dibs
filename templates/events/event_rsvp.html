@@ -1,0 +1,210 @@
+{% extends 'events/base.html' %}
+{% load i18n %}
+
+{% block title %}{% if LANGUAGE_CODE == 'id' %}RSVP - {{ event.name }}{% else %}RSVP - {{ event.name }}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <!-- Event Info -->
+            <div class="card mb-4">
+                <div class="card-body text-center">
+                    <h3 class="card-title text-primary">{{ event.name }}</h3>
+                    {% if event.event_date %}
+                        <p class="text-muted mb-0">
+                            <i class="fas fa-calendar me-2"></i>
+                            {{ event.event_date|date:"l, F d, Y" }} at {{ event.event_date|time:"g:i A" }}
+                        </p>
+                    {% endif %}
+                    {% if event.venue %}
+                        <p class="text-muted mb-0">
+                            <i class="fas fa-map-marker-alt me-2"></i>
+                            {{ event.venue }}
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- RSVP Form -->
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title text-center mb-4">
+                        {% if LANGUAGE_CODE == 'id' %}Konfirmasi Kehadiran{% else %}Confirm Attendance{% endif %}
+                    </h4>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="guest_name" class="form-label">
+                                {% if LANGUAGE_CODE == 'id' %}Nama Lengkap *{% else %}Full Name *{% endif %}
+                            </label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="guest_name" 
+                                   name="guest_name" 
+                                   required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="guest_email" class="form-label">
+                                {% if LANGUAGE_CODE == 'id' %}Email{% else %}Email{% endif %}
+                            </label>
+                            <input type="email" 
+                                   class="form-control" 
+                                   id="guest_email" 
+                                   name="guest_email">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="guest_phone" class="form-label">
+                                {% if LANGUAGE_CODE == 'id' %}Nomor Telepon{% else %}Phone Number{% endif %}
+                            </label>
+                            <input type="tel" 
+                                   class="form-control" 
+                                   id="guest_phone" 
+                                   name="guest_phone">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">
+                                {% if LANGUAGE_CODE == 'id' %}Apakah Anda akan hadir? *{% else %}Will you attend? *{% endif %}
+                            </label>
+                            <div class="d-flex gap-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" 
+                                           type="radio" 
+                                           name="response" 
+                                           id="response_yes" 
+                                           value="yes" 
+                                           required>
+                                    <label class="form-check-label text-success fw-bold" for="response_yes">
+                                        <i class="fas fa-check me-1"></i>
+                                        {% if LANGUAGE_CODE == 'id' %}Ya, saya akan hadir{% else %}Yes, I will attend{% endif %}
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" 
+                                           type="radio" 
+                                           name="response" 
+                                           id="response_no" 
+                                           value="no" 
+                                           required>
+                                    <label class="form-check-label text-danger fw-bold" for="response_no">
+                                        <i class="fas fa-times me-1"></i>
+                                        {% if LANGUAGE_CODE == 'id' %}Tidak, saya tidak bisa hadir{% else %}No, I cannot attend{% endif %}
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" 
+                                           type="radio" 
+                                           name="response" 
+                                           id="response_maybe" 
+                                           value="maybe" 
+                                           required>
+                                    <label class="form-check-label text-warning fw-bold" for="response_maybe">
+                                        <i class="fas fa-question me-1"></i>
+                                        {% if LANGUAGE_CODE == 'id' %}Mungkin{% else %}Maybe{% endif %}
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="number_of_guests" class="form-label">
+                                {% if LANGUAGE_CODE == 'id' %}Jumlah Tamu{% else %}Number of Guests{% endif %}
+                            </label>
+                            <select class="form-select" id="number_of_guests" name="number_of_guests">
+                                {% for i in "12345678901234567890"|make_list %}
+                                    <option value="{{ forloop.counter }}">{{ forloop.counter }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="message" class="form-label">
+                                {% if LANGUAGE_CODE == 'id' %}Pesan untuk Tuan Rumah{% else %}Message for Host{% endif %}
+                            </label>
+                            <textarea class="form-control" 
+                                      id="message" 
+                                      name="message" 
+                                      rows="3" 
+                                      placeholder="{% if LANGUAGE_CODE == 'id' %}Tulis pesan Anda di sini...{% else %}Write your message here...{% endif %}"></textarea>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-paper-plane me-2"></i>
+                                {% if LANGUAGE_CODE == 'id' %}Kirim RSVP{% else %}Submit RSVP{% endif %}
+                            </button>
+                            <a href="{% url 'events:event_invitation' event_name=event.slug %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                {% if LANGUAGE_CODE == 'id' %}Kembali ke Undangan{% else %}Back to Invitation{% endif %}
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- RSVP Info -->
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="fas fa-info-circle text-primary me-2"></i>
+                        {% if LANGUAGE_CODE == 'id' %}Informasi RSVP{% else %}RSVP Information{% endif %}
+                    </h6>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            {% if LANGUAGE_CODE == 'id' %}
+                                RSVP Anda akan dikirim langsung ke tuan rumah
+                            {% else %}
+                                Your RSVP will be sent directly to the host
+                            {% endif %}
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-shield-alt text-primary me-2"></i>
+                            {% if LANGUAGE_CODE == 'id' %}
+                                Informasi Anda akan dijaga kerahasiaannya
+                            {% else %}
+                                Your information will be kept confidential
+                            {% endif %}
+                        </li>
+                        <li>
+                            <i class="fas fa-edit text-warning me-2"></i>
+                            {% if LANGUAGE_CODE == 'id' %}
+                                Anda dapat mengubah RSVP kapan saja
+                            {% else %}
+                                You can change your RSVP anytime
+                            {% endif %}
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Show/hide number of guests based on response
+document.querySelectorAll('input[name="response"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        const numberSelect = document.getElementById('number_of_guests');
+        const messageTextarea = document.getElementById('message');
+        
+        if (this.value === 'yes') {
+            numberSelect.disabled = false;
+            messageTextarea.placeholder = "{% if LANGUAGE_CODE == 'id' %}Tulis pesan Anda di sini...{% else %}Write your message here...{% endif %}";
+        } else if (this.value === 'no') {
+            numberSelect.disabled = true;
+            numberSelect.value = '1';
+            messageTextarea.placeholder = "{% if LANGUAGE_CODE == 'id' %}Beritahu tuan rumah mengapa Anda tidak bisa hadir...{% else %}Let the host know why you can't attend...{% endif %}";
+        } else if (this.value === 'maybe') {
+            numberSelect.disabled = false;
+            messageTextarea.placeholder = "{% if LANGUAGE_CODE == 'id' %}Beritahu tuan rumah tentang ketidakpastian Anda...{% else %}Let the host know about your uncertainty...{% endif %}";
+        }
+    });
+});
+</script>
+{% endblock %}

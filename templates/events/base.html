@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="{% if LANGUAGE_CODE == 'id' %}id{% else %}en{% endif %}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DIBS - Send Stunning Invitations in 1 Minute{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --accent-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f9fafb;
+            --border-color: #e5e7eb;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--text-primary);
+            background-color: var(--bg-primary);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary-color) !important;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: #5856eb;
+            border-color: #5856eb;
+        }
+        
+        .text-primary {
+            color: var(--primary-color) !important;
+        }
+        
+        .bg-primary {
+            background-color: var(--primary-color) !important;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 4rem 0;
+        }
+        
+        .feature-card {
+            border: none;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease-in-out;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .footer {
+            background-color: #f8f9fa;
+            border-top: 1px solid #e5e7eb;
+            margin-top: auto;
+        }
+        
+        .event-card {
+            border: none;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .event-card:hover {
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .event-image {
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .countdown-timer {
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .rsvp-button {
+            background: linear-gradient(45deg, var(--success-color), #059669);
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 25px;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .rsvp-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'events:landing_page' %}">
+                <i class="fas fa-calendar-check me-2"></i>DIBS
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'events:landing_page' %}">{% if LANGUAGE_CODE == 'id' %}Beranda{% else %}Home{% endif %}</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'events:themes_list' %}">{% if LANGUAGE_CODE == 'id' %}Tema{% else %}Themes{% endif %}</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'events:explore_events' %}">{% if LANGUAGE_CODE == 'id' %}Jelajahi Acara{% else %}Explore Events{% endif %}</a>
+                    </li>
+                </ul>
+                
+                <ul class="navbar-nav">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'events:my_events' %}">{% if LANGUAGE_CODE == 'id' %}Acara Saya{% else %}My Events{% endif %}</a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                                {{ user.username }}
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{% url 'events:profile' %}">{% if LANGUAGE_CODE == 'id' %}Profil{% else %}Profile{% endif %}</a></li>
+                                <li><a class="dropdown-item" href="{% url 'events:settings' %}">{% if LANGUAGE_CODE == 'id' %}Pengaturan{% else %}Settings{% endif %}</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'account_logout' %}">{% if LANGUAGE_CODE == 'id' %}Keluar{% else %}Logout{% endif %}</a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'account_login' %}">{% if LANGUAGE_CODE == 'id' %}Masuk{% else %}Login{% endif %}</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'account_signup' %}">{% if LANGUAGE_CODE == 'id' %}Daftar{% else %}Sign Up{% endif %}</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    {% if messages %}
+        <div class="container mt-3">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer mt-auto py-3 bg-light">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3 mb-3 mb-md-0">
+                    <h5 class="text-dark mb-3" style="font-weight: 700; display: flex; align-items: center;">
+                        <div style="position: relative; display: inline-block; margin-right: 0.5rem;">
+                            <i class="fas fa-calendar-check" style="color: #6366f1; font-size: 1.5rem; position: relative; z-index: 2; filter: drop-shadow(0 4px 12px rgba(99, 102, 241, 0.4));"></i>
+                            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 100%; height: 100%; background: radial-gradient(circle, rgba(99, 102, 241, 0.2) 0%, transparent 70%); z-index: 0;"></div>
+                        </div>
+                        <span style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">DIBS</span>
+                    </h5>
+                    <p class="text-secondary mb-0">
+                        {% if LANGUAGE_CODE == 'id' %}
+                            Platform undangan online terbaik untuk acara Anda
+                        {% else %}
+                            The best online invitation platform for your events
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="col-md-3 mb-3 mb-md-0">
+                    <h5 class="text-dark mb-3">{% if LANGUAGE_CODE == 'id' %}Tautan{% else %}Links{% endif %}</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="{% url 'events:faq' %}" class="text-decoration-none text-secondary">FAQ</a></li>
+                        <li><a href="{% url 'events:terms' %}" class="text-decoration-none text-secondary">{% if LANGUAGE_CODE == 'id' %}Syarat{% else %}Terms{% endif %}</a></li>
+                        <li><a href="{% url 'events:privacy' %}" class="text-decoration-none text-secondary">{% if LANGUAGE_CODE == 'id' %}Kebijakan Privasi{% else %}Privacy Policy{% endif %}</a></li>
+                        <li><a href="{% url 'events:contact' %}" class="text-decoration-none text-secondary">{% if LANGUAGE_CODE == 'id' %}Kontak{% else %}Contact{% endif %}</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-3 mb-md-0">
+                    <h5 class="text-dark mb-3">{% if LANGUAGE_CODE == 'id' %}Ikuti Kami{% else %}Follow Us{% endif %}</h5>
+                    <div class="d-flex gap-2">
+                        <a href="#" class="text-secondary text-decoration-none" target="_blank" rel="noopener" title="{% if LANGUAGE_CODE == 'id' %}Ikuti kami di Instagram{% else %}Follow us on Instagram{% endif %}">
+                            <i class="fab fa-instagram fs-5"></i>
+                        </a>
+                        <a href="#" class="text-secondary text-decoration-none" target="_blank" rel="noopener" title="{% if LANGUAGE_CODE == 'id' %}Ikuti kami di TikTok{% else %}Follow us on TikTok{% endif %}">
+                            <i class="fab fa-tiktok fs-5"></i>
+                        </a>
+                        <a href="#" class="text-secondary text-decoration-none" target="_blank" rel="noopener" title="{% if LANGUAGE_CODE == 'id' %}Bergabung dengan server Discord kami{% else %}Join our Discord server{% endif %}">
+                            <i class="fab fa-discord fs-5"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <h5 class="text-dark mb-3">{% if LANGUAGE_CODE == 'id' %}Info Kontak{% else %}Contact Info{% endif %}</h5>
+                    <div class="d-flex gap-2 mb-2">
+                        <a href="#" class="text-secondary text-decoration-none" target="_blank" rel="noopener" title="{% if LANGUAGE_CODE == 'id' %}Tanya pertanyaan di WhatsApp{% else %}Ask questions on WhatsApp{% endif %}">
+                            <i class="fab fa-whatsapp fs-5"></i>
+                        </a>
+                        <a href="mailto:support@dibs.id" class="text-secondary text-decoration-none" title="{% if LANGUAGE_CODE == 'id' %}Kirim email{% else %}Send email{% endif %}">
+                            <i class="fas fa-envelope fs-5"></i>
+                        </a>
+                    </div>
+                    <small class="text-secondary">
+                        <strong>PT Kreasi Maju Jaya</strong><br>
+                    </small>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="row align-items-center">
+                <div class="col-md-4 text-center text-md-start">
+                    <small class="text-secondary">
+                        &copy; {% now "Y" %} <strong>PT Kreasi Maju Jaya</strong> - DIBS. {% if LANGUAGE_CODE == 'id' %}Semua hak dilindungi{% else %}All rights reserved{% endif %}.
+                    </small>
+                </div>
+                <div class="col-md-4 text-center">
+                    <a href="{% url 'events:contact' %}" class="btn btn-primary btn-sm px-3 py-2">
+                        <i class="fas fa-comment me-2"></i>
+                        {% if LANGUAGE_CODE == 'id' %}Kirim Feedback{% else %}Send Feedback{% endif %}
+                    </a>
+                </div>
+                <div class="col-md-4 text-center text-md-end">
+                    <small class="text-secondary">
+                        {% if LANGUAGE_CODE == 'id' %}
+                            Ikuti kami di <a href="#" class="text-secondary text-decoration-none" target="_blank" rel="noopener">Instagram</a>,
+                            <a href="#" class="text-secondary text-decoration-none" target="_blank" rel="noopener">TikTok</a>,
+                            <a href="#" class="text-secondary text-decoration-none" target="_blank" rel="noopener">Discord</a>
+                            atau hubungi <a href="#" class="text-secondary text-decoration-none" target="_blank" rel="noopener">WhatsApp</a>
+                            atau <a href="mailto:support@dibs.id" class="text-secondary text-decoration-none">Email</a>
+                        {% else %}
+                            Follow us on <a href="#" class="text-secondary text-decoration-none" target="_blank" rel="noopener">Instagram</a>,
+                            <a href="#" class="text-secondary text-decoration-none" target="_blank" rel="noopener">TikTok</a>,
+                            <a href="#" class="text-secondary text-decoration-none" target="_blank" rel="noopener">Discord</a>
+                            or contact <a href="#" class="text-secondary text-decoration-none" target="_blank" rel="noopener">WhatsApp</a>
+                            or <a href="mailto:support@dibs.id" class="text-secondary text-decoration-none">Email</a>
+                        {% endif %}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,278 @@
+{% extends 'events/base.html' %}
+{% load i18n %}
+
+{% block title %}{% if LANGUAGE_CODE == 'id' %}Acara Saya - DIBS{% else %}My Events - DIBS{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header -->
+    <div class="row align-items-center mb-5">
+        <div class="col-md-8">
+            <h1 class="display-5 fw-bold">
+                <i class="fas fa-calendar-check text-primary me-3"></i>
+                {% if LANGUAGE_CODE == 'id' %}Acara Saya{% else %}My Events{% endif %}
+            </h1>
+            <p class="lead text-muted">
+                {% if LANGUAGE_CODE == 'id' %}
+                    Kelola dan pantau semua undangan acara Anda
+                {% else %}
+                    Manage and monitor all your event invitations
+                {% endif %}
+            </p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            {% if can_create_event %}
+                <a href="{% url 'events:event_create' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-plus me-2"></i>
+                    {% if LANGUAGE_CODE == 'id' %}Buat Acara Baru{% else %}Create New Event{% endif %}
+                </a>
+            {% else %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    {% if LANGUAGE_CODE == 'id' %}
+                        Anda telah mencapai batas maksimal acara. 
+                        <a href="{% url 'events:premium_upgrade' %}" class="alert-link">Upgrade ke Premium</a> untuk membuat lebih banyak acara.
+                    {% else %}
+                        You have reached the maximum event limit. 
+                        <a href="{% url 'events:premium_upgrade' %}" class="alert-link">Upgrade to Premium</a> to create more events.
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Stats -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-calendar-alt text-primary fa-2x mb-3"></i>
+                    <h3 class="fw-bold">{{ events.count }}</h3>
+                    <p class="text-muted mb-0">
+                        {% if LANGUAGE_CODE == 'id' %}Total Acara{% else %}Total Events{% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-eye text-info fa-2x mb-3"></i>
+                    <h3 class="fw-bold">
+                        {% for event in events %}
+                            {% if forloop.first %}{{ event.views }}{% endif %}
+                        {% empty %}
+                            0
+                        {% endfor %}
+                    </h3>
+                    <p class="text-muted mb-0">
+                        {% if LANGUAGE_CODE == 'id' %}Total Views{% else %}Total Views{% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-users text-success fa-2x mb-3"></i>
+                    <h3 class="fw-bold">
+                        {% for event in events %}
+                            {% if forloop.first %}{{ event.get_rsvp_count }}{% endif %}
+                        {% empty %}
+                            0
+                        {% endfor %}
+                    </h3>
+                    <p class="text-muted mb-0">
+                        {% if LANGUAGE_CODE == 'id' %}Total RSVP{% else %}Total RSVPs{% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-heart text-danger fa-2x mb-3"></i>
+                    <h3 class="fw-bold">
+                        {% for event in events %}
+                            {% if forloop.first %}{{ event.get_likes_count }}{% endif %}
+                        {% empty %}
+                            0
+                        {% endfor %}
+                    </h3>
+                    <p class="text-muted mb-0">
+                        {% if LANGUAGE_CODE == 'id' %}Total Likes{% else %}Total Likes{% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Events List -->
+    {% if events %}
+        <div class="row g-4">
+            {% for event in events %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card event-card h-100">
+                    {% if event.event_image %}
+                        <img src="{{ event.event_image.url }}" 
+                             class="card-img-top event-image" 
+                             alt="{{ event.name }}">
+                    {% else %}
+                        <img src="https://via.placeholder.com/300x200/6366f1/ffffff?text={{ event.name|slice:':10' }}" 
+                             class="card-img-top event-image" 
+                             alt="{{ event.name }}">
+                    {% endif %}
+                    
+                    <div class="card-body">
+                        <h5 class="card-title">{{ event.name }}</h5>
+                        <p class="card-text text-muted">{{ event.description|truncatewords:15 }}</p>
+                        
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar me-1"></i>
+                                    {% if event.event_date %}
+                                        {{ event.event_date|date:"M d" }}
+                                    {% else %}
+                                        {% if LANGUAGE_CODE == 'id' %}TBA{% else %}TBA{% endif %}
+                                    {% endif %}
+                                </small>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted">
+                                    <i class="fas fa-eye me-1"></i>
+                                    {{ event.views }}
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge bg-{% if event.rsvp_enabled %}success{% else %}secondary{% endif %}">
+                                <i class="fas fa-users me-1"></i>
+                                {% if event.rsvp_enabled %}
+                                    {{ event.get_rsvp_count }} {% if LANGUAGE_CODE == 'id' %}RSVP{% else %}RSVPs{% endif %}
+                                {% else %}
+                                    {% if LANGUAGE_CODE == 'id' %}RSVP Nonaktif{% else %}RSVP Disabled{% endif %}
+                                {% endif %}
+                            </span>
+                            <span class="badge bg-{% if event.is_public %}primary{% else %}warning{% endif %}">
+                                <i class="fas fa-{% if event.is_public %}globe{% else %}lock{% endif %} me-1"></i>
+                                {% if event.is_public %}
+                                    {% if LANGUAGE_CODE == 'id' %}Publik{% else %}Public{% endif %}
+                                {% else %}
+                                    {% if LANGUAGE_CODE == 'id' %}Privat{% else %}Private{% endif %}
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer bg-transparent">
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <a href="{% url 'events:event_invitation' event_name=event.slug %}" 
+                                   class="btn btn-outline-primary btn-sm w-100" target="_blank">
+                                    <i class="fas fa-external-link-alt me-1"></i>
+                                    {% if LANGUAGE_CODE == 'id' %}Lihat{% else %}View{% endif %}
+                                </a>
+                            </div>
+                            <div class="col-6">
+                                <a href="{% url 'events:event_edit' event_name=event.slug %}" 
+                                   class="btn btn-outline-secondary btn-sm w-100">
+                                    <i class="fas fa-edit me-1"></i>
+                                    {% if LANGUAGE_CODE == 'id' %}Edit{% else %}Edit{% endif %}
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div class="row g-2 mt-2">
+                            <div class="col-6">
+                                <a href="{% url 'events:generate_event_qr' event_name=event.slug %}" 
+                                   class="btn btn-outline-info btn-sm w-100">
+                                    <i class="fas fa-qrcode me-1"></i>
+                                    {% if LANGUAGE_CODE == 'id' %}QR{% else %}QR{% endif %}
+                                </a>
+                            </div>
+                            <div class="col-6">
+                                <button class="btn btn-outline-danger btn-sm w-100" 
+                                        onclick="confirmDelete('{{ event.slug }}', '{{ event.name }}')">
+                                    <i class="fas fa-trash me-1"></i>
+                                    {% if LANGUAGE_CODE == 'id' %}Hapus{% else %}Delete{% endif %}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- No Events -->
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="fas fa-calendar-plus fa-3x text-muted"></i>
+            </div>
+            <h3 class="text-muted mb-3">
+                {% if LANGUAGE_CODE == 'id' %}
+                    Belum Ada Acara
+                {% else %}
+                    No Events Yet
+                {% endif %}
+            </h3>
+            <p class="text-muted mb-4">
+                {% if LANGUAGE_CODE == 'id' %}
+                    Mulai buat undangan pertama Anda untuk acara yang akan datang.
+                {% else %}
+                    Start creating your first invitation for an upcoming event.
+                {% endif %}
+            </p>
+            <a href="{% url 'events:event_create' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-plus me-2"></i>
+                {% if LANGUAGE_CODE == 'id' %}Buat Acara Pertama{% else %}Create First Event{% endif %}
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    {% if LANGUAGE_CODE == 'id' %}Konfirmasi Hapus{% else %}Confirm Delete{% endif %}
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>
+                    {% if LANGUAGE_CODE == 'id' %}
+                        Apakah Anda yakin ingin menghapus acara "<span id="eventName"></span>"? 
+                        Tindakan ini tidak dapat dibatalkan.
+                    {% else %}
+                        Are you sure you want to delete the event "<span id="eventName"></span>"? 
+                        This action cannot be undone.
+                    {% endif %}
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    {% if LANGUAGE_CODE == 'id' %}Batal{% else %}Cancel{% endif %}
+                </button>
+                <a href="#" id="deleteLink" class="btn btn-danger">
+                    {% if LANGUAGE_CODE == 'id' %}Hapus{% else %}Delete{% endif %}
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmDelete(slug, name) {
+    document.getElementById('eventName').textContent = name;
+    document.getElementById('deleteLink').href = "{% url 'events:event_delete' event_name='PLACEHOLDER' %}".replace('PLACEHOLDER', slug);
+    
+    const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+    modal.show();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,269 @@
+{% extends 'antrian/base.html' %}
+
+{% block title %}Dashboard - Dibs{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stats-card {
+        border-radius: 16px;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(124, 58, 237, 0.1);
+    }
+    
+    .stats-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(124, 58, 237, 0.15);
+    }
+    
+    .queue-card {
+        border-radius: 16px;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(124, 58, 237, 0.1);
+        height: 100%;
+    }
+    
+    .queue-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(124, 58, 237, 0.15);
+        border-color: rgba(124, 58, 237, 0.3);
+    }
+    
+    .queue-status-badge {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 50px;
+    }
+    
+    .queue-status-active {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+    }
+    
+    .queue-status-inactive {
+        background: #e5e7eb;
+        color: #6b7280;
+    }
+    
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, rgba(124, 58, 237, 0.1), rgba(109, 40, 217, 0.1));
+    }
+    
+    .stat-icon i {
+        font-size: 1.5rem;
+        color: #7c3aed;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="h2 mb-2">Dashboard</h1>
+            <p class="text-muted">Kelola semua antrian Anda di satu tempat</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a href="{% url 'create_queue' %}" class="btn btn-primary btn-lg">
+                <i class="bi bi-plus-circle me-2"></i>Buat Antrian Baru
+            </a>
+        </div>
+    </div>
+    
+    <!-- Subscription Info -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h5 class="mb-2">Paket Langganan: <span class="badge bg-primary">{{ profile.get_subscription_tier_display }}</span></h5>
+                            <p class="mb-0 text-muted">
+                                Antrian Aktif: <strong>{{ current_count }}</strong> / 
+                                {% if is_unlimited %}
+                                    <strong>∞ (Tanpa Batas)</strong>
+                                {% else %}
+                                    <strong>{{ max_queues }}</strong>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            {% if not is_unlimited and current_count >= max_queues %}
+                                <div class="alert alert-warning mb-0">
+                                    <i class="bi bi-exclamation-triangle me-2"></i>
+                                    Batas maksimal tercapai. <a href="#" class="alert-link">Upgrade sekarang</a>
+                                </div>
+                            {% else %}
+                                <span class="badge bg-success">Masih bisa membuat antrian</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card stats-card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon me-3">
+                            <i class="bi bi-list-ul"></i>
+                        </div>
+                        <div>
+                            <h3 class="h4 mb-0">{{ queues.count }}</h3>
+                            <p class="text-muted mb-0 small">Total Antrian</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stats-card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon me-3">
+                            <i class="bi bi-activity"></i>
+                        </div>
+                        <div>
+                            <h3 class="h4 mb-0">{{ active_queues }}</h3>
+                            <p class="text-muted mb-0 small">Antrian Aktif</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stats-card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon me-3">
+                            <i class="bi bi-ticket-perforated"></i>
+                        </div>
+                        <div>
+                            <h3 class="h4 mb-0">{{ total_tickets }}</h3>
+                            <p class="text-muted mb-0 small">Total Tiket</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Queues Grid -->
+    <div class="row mb-3">
+        <div class="col-12">
+            <h3 class="h4">Antrian Saya</h3>
+        </div>
+    </div>
+    
+    {% if queues_with_stats %}
+        <div class="row g-4">
+            {% for item in queues_with_stats %}
+                {% with queue=item.queue waiting=item.waiting %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card queue-card border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h5 class="card-title mb-0">
+                                    {{ queue.name|default:"Antrian Tanpa Nama" }}
+                                </h5>
+                                <span class="queue-status-badge {% if queue.last_issued_number > 0 %}queue-status-active{% else %}queue-status-inactive{% endif %}">
+                                    {% if queue.last_issued_number > 0 %}Aktif{% else %}Tidak Aktif{% endif %}
+                                </span>
+                            </div>
+                            
+                            <p class="text-muted small mb-3">
+                                <i class="bi bi-calendar me-1"></i>
+                                Dibuat: {{ queue.created_at|date:"d M Y" }}
+                            </p>
+                            
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted small">Nomor saat ini:</span>
+                                    <strong>#{{ queue.current_number }}</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted small">Total tiket:</span>
+                                    <strong>{{ queue.last_issued_number }}</strong>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span class="text-muted small">Menunggu:</span>
+                                    <strong>{{ waiting }}</strong>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'queue_view' queue.id %}" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-eye me-2"></i>Lihat Antrian
+                                </a>
+                                <a href="{% url 'staff_view' queue.id %}" class="btn btn-outline-secondary btn-sm">
+                                    <i class="bi bi-person-gear me-2"></i>Halaman Staff
+                                </a>
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'generate_qr_code' queue.id %}" class="btn btn-outline-info btn-sm">
+                                        <i class="bi bi-qr-code me-1"></i>QR Code
+                                    </a>
+                                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="resetQueue('{{ queue.id }}')">
+                                        <i class="bi bi-arrow-clockwise me-1"></i>Reset
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endwith %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-5 text-center">
+                <i class="bi bi-inbox display-1 text-muted mb-3"></i>
+                <h4 class="mb-3">Belum ada antrian</h4>
+                <p class="text-muted mb-4">Buat antrian pertama Anda untuk memulai menggunakan Dibs</p>
+                <a href="{% url 'create_queue' %}" class="btn btn-primary btn-lg">
+                    <i class="bi bi-plus-circle me-2"></i>Buat Antrian Pertama
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+function resetQueue(queueId) {
+    if (!confirm('Apakah Anda yakin ingin mereset antrian ini? Semua nomor antrian akan dihapus.')) {
+        return;
+    }
+    
+    fetch(`/api/q/${queueId}/reset/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Antrian berhasil direset!');
+            location.reload();
+        } else {
+            alert('Terjadi kesalahan saat mereset antrian.');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Terjadi kesalahan saat mereset antrian.');
+    });
+}
+</script>
+{% endblock %}
+

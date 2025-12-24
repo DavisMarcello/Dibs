@@ -1,0 +1,204 @@
+{% extends 'antrian/base.html' %}
+
+{% block title %}Antrian - {{ queue.name|default:"Dibs" }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .queue-display {
+        text-align: center;
+        padding: 3rem 0;
+    }
+    
+    .current-number-display {
+        font-size: 4rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 1rem 0;
+    }
+    
+    .your-number-display {
+        font-size: 5rem;
+        font-weight: 700;
+        color: var(--success);
+        margin: 1rem 0;
+    }
+    
+    .people-ahead {
+        font-size: 1.5rem;
+        color: #64748b;
+        margin: 1rem 0;
+    }
+    
+    .ambil-dibs-btn {
+        font-size: 2rem;
+        padding: 1.5rem 3rem;
+        min-height: 80px;
+        font-weight: 700;
+    }
+    
+    @media (max-width: 768px) {
+        .current-number-display {
+            font-size: 3rem;
+        }
+        
+        .your-number-display {
+            font-size: 4rem;
+        }
+        
+        .ambil-dibs-btn {
+            font-size: 1.75rem;
+            padding: 1.25rem 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            {% if queue.has_watermark %}
+            <div class="text-center mb-3" style="position: relative; min-height: 60px;">
+                <div style="position: absolute; top: 0; left: 0; right: 0; text-align: center; opacity: 0.2; pointer-events: none; z-index: 0;">
+                    <span style="font-size: 4rem; font-weight: 700; color: #7c3aed; text-shadow: 2px 2px 4px rgba(0,0,0,0.1);">Dibs</span>
+                </div>
+            </div>
+            {% endif %}
+            {% if queue.name %}
+            <h2 class="text-center mb-4" style="position: relative; z-index: 1;">{{ queue.name }}</h2>
+            {% endif %}
+            
+            <div class="queue-display">
+                <!-- Current Number Being Served -->
+                <div class="mb-4">
+                    <p class="text-muted mb-2">Sekarang dilayani:</p>
+                    <div class="current-number-display" id="currentNumber">
+                        #{{ queue.current_number|default:"0" }}
+                    </div>
+                </div>
+                
+                <!-- Customer's Number (if they have one) -->
+                <div id="yourNumberSection" style="display: none;" class="mb-4">
+                    <p class="text-muted mb-2">Nomor kamu:</p>
+                    <div class="your-number-display" id="yourNumber">
+                        #0
+                    </div>
+                    <div class="people-ahead" id="peopleAhead">
+                        Antrian di depanmu: 0 orang
+                    </div>
+                </div>
+                
+                <!-- Ambil Dibs Button -->
+                <div id="ambilDibsSection" class="mt-5">
+                    <button class="btn btn-primary btn-lg ambil-dibs-btn w-100" id="ambilDibsBtn">
+                        <i class="bi bi-ticket-perforated me-2"></i>Ambil Dibs
+                    </button>
+                </div>
+            </div>
+            
+            <!-- QR Code for Staff -->
+            <div class="text-center mt-5">
+                <a href="{% url 'staff_view' queue.id %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-person-gear me-2"></i>Halaman Staff
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let customerNumber = null;
+let deviceId = localStorage.getItem('device_id') || generateDeviceId();
+localStorage.setItem('device_id', deviceId);
+
+function generateDeviceId() {
+    return 'device_' + Math.random().toString(36).substr(2, 9) + Date.now();
+}
+
+// Load customer number from localStorage
+const savedNumber = localStorage.getItem('queue_{{ queue.id }}_number');
+if (savedNumber) {
+    customerNumber = parseInt(savedNumber);
+    showCustomerNumber(customerNumber);
+}
+
+// Ambil Dibs button handler
+document.getElementById('ambilDibsBtn').addEventListener('click', function() {
+    if (customerNumber) {
+        alert('Anda sudah memiliki nomor antrian: #' + customerNumber);
+        return;
+    }
+    
+    this.disabled = true;
+    this.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Memproses...';
+    
+    fetch('{% url "ambil_dibs_api" queue.id %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: 'device_id=' + encodeURIComponent(deviceId)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            customerNumber = data.number;
+            localStorage.setItem('queue_{{ queue.id }}_number', customerNumber);
+            showCustomerNumber(customerNumber);
+            updatePeopleAhead();
+        } else {
+            alert(data.message || 'Terjadi kesalahan');
+            this.disabled = false;
+            this.innerHTML = '<i class="bi bi-ticket-perforated me-2"></i>Ambil Dibs';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Terjadi kesalahan. Silakan coba lagi.');
+        this.disabled = false;
+        this.innerHTML = '<i class="bi bi-ticket-perforated me-2"></i>Ambil Dibs';
+    });
+});
+
+function showCustomerNumber(number) {
+    document.getElementById('yourNumber').textContent = '#' + number;
+    document.getElementById('yourNumberSection').style.display = 'block';
+    document.getElementById('ambilDibsSection').style.display = 'none';
+    updatePeopleAhead();
+}
+
+function updatePeopleAhead() {
+    if (!customerNumber) return;
+    
+    const current = parseInt(document.getElementById('currentNumber').textContent.replace('#', ''));
+    const ahead = Math.max(0, customerNumber - current - 1);
+    
+    if (ahead === 0 && customerNumber === current + 1) {
+        document.getElementById('peopleAhead').textContent = 'Kamu berikutnya!';
+        document.getElementById('peopleAhead').style.color = 'var(--success)';
+    } else {
+        document.getElementById('peopleAhead').textContent = `Antrian di depanmu: ${ahead} orang`;
+        document.getElementById('peopleAhead').style.color = '#64748b';
+    }
+}
+
+// Auto-refresh queue status every 2 seconds
+function refreshQueueStatus() {
+    fetch('{% url "queue_status_api" queue.id %}')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('currentNumber').textContent = '#' + data.current_number;
+            if (customerNumber) {
+                updatePeopleAhead();
+            }
+        })
+        .catch(error => console.error('Error refreshing status:', error));
+}
+
+// Start auto-refresh
+setInterval(refreshQueueStatus, 2000);
+refreshQueueStatus(); // Initial load
+</script>
+{% endblock %}
+

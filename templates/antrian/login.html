@@ -1,0 +1,106 @@
+{% extends 'antrian/base.html' %}
+
+{% block title %}Masuk - Dibs{% endblock %}
+
+{% block extra_css %}
+<style>
+    .toggle-password-btn {
+        border: 1px solid #ced4da;
+        background: #fff;
+        border-left: none;
+        padding: 0 0.75rem;
+        cursor: pointer;
+        color: #6c757d;
+        border-radius: 0 0.25rem 0.25rem 0;
+        display: flex;
+        align-items: center;
+        transition: all 0.2s;
+    }
+    .toggle-password-btn:hover {
+        background: #f8f9fa;
+        color: #495057;
+    }
+    .toggle-password-btn:focus {
+        outline: none;
+        box-shadow: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h3 mb-4 text-center">Masuk ke Akun</h1>
+                    
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email" required placeholder="Email Anda">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="password" name="password" required placeholder="Password" style="border-right: none;">
+                                <button type="button" class="toggle-password-btn" tabindex="-1" data-target="password" aria-label="Show password" style="border: 1px solid #ced4da; background: #fff; border-left: none; padding: 0 0.75rem; cursor: pointer; color: #6c757d; border-radius: 0 0.25rem 0.25rem 0; display: flex; align-items: center;">
+                                    <i class="bi bi-eye" id="toggle-icon-login"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">Masuk</button>
+                        </div>
+                    </form>
+                    
+                    <hr class="my-4">
+                    <p class="text-center mb-0">
+                        Belum punya akun?
+                        <a href="{% url 'signup' %}" class="text-decoration-none">Daftar</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var toggleBtn = document.querySelector('.toggle-password-btn');
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', function() {
+            var input = document.getElementById('password');
+            var icon = document.getElementById('toggle-icon-login');
+            if (input) {
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    icon.classList.remove('bi-eye');
+                    icon.classList.add('bi-eye-slash');
+                } else {
+                    input.type = 'password';
+                    icon.classList.remove('bi-eye-slash');
+                    icon.classList.add('bi-eye');
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
+

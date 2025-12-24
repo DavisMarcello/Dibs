@@ -1,0 +1,695 @@
+{% extends 'events/base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+<style>
+    /* Unified background for all sections - matching hero section */
+    .hero-section {
+        padding: 80px 0;
+        background-color: #fff;
+        overflow: hidden;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .payment-section,
+    #features,
+    #pricing {
+        background-color: #fff;
+        overflow: hidden;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .payment-section {
+        padding: 60px 0;
+    }
+    
+    .hero-section::before,
+    .payment-section::before,
+    #features::before,
+    #pricing::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(45deg, rgba(99, 102, 241, 0.03), rgba(139, 92, 246, 0.03));
+        z-index: -1;
+    }
+
+    #particles-js-hero {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        z-index: -1;
+    }
+    
+    .hero-title {
+        font-size: 4rem;
+        font-weight: 700;
+        line-height: 1.2;
+        margin-bottom: 1.5rem;
+        animation: fadeInDown 1s ease-out;
+        color: var(--text-primary);
+        position: relative;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+    
+    .hero-subtitle {
+        font-size: 1.2rem;
+        line-height: 1.7;
+        color: #666;
+        margin-bottom: 1.5rem;
+        text-align: center;
+        animation: fadeIn 1s ease-out 0.5s both;
+    }
+    
+    .get-started-btn {
+        background-color: #6366f1;
+        color: white;
+        padding: 12px 32px;
+        border-radius: 50px;
+        font-size: 1.125rem;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s ease;
+        animation: fadeInUp 1s ease-out 1s both;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .get-started-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(45deg, rgba(255,255,255,0.1), rgba(255,255,255,0));
+        transform: translateX(-100%) rotate(45deg);
+        transition: transform 0.6s;
+    }
+    
+    .get-started-btn:hover {
+        background-color: #5856eb;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(99, 102, 241, 0.2);
+    }
+    
+    .get-started-btn:hover::before {
+        transform: translateX(100%) rotate(45deg);
+    }
+
+    .cta-button-new {
+        background: linear-gradient(135deg, #059669, #f59e0b) !important;
+        background-color: transparent !important;
+        color: #fff !important;
+        border: 0 !important;
+        box-shadow: 0 10px 20px rgba(5, 150, 105, 0.25) !important;
+        border-radius: 50px !important;
+        padding: 15px 30px !important;
+        font-weight: 600 !important;
+        font-size: 16px !important;
+        text-decoration: none !important;
+        display: inline-block !important;
+        position: relative !important;
+        overflow: hidden !important;
+        transition: all 0.3s ease !important;
+    }
+    
+    .cta-button-new::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        transform: translateX(-120%) skewX(-20deg);
+        background: linear-gradient(120deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.45) 50%, rgba(255,255,255,0) 100%);
+        animation: btnShine 2.4s infinite;
+    }
+    
+    .cta-button-new:hover {
+        background: linear-gradient(135deg, #059669, #f59e0b) !important;
+        background-color: transparent !important;
+        box-shadow: 0 14px 28px rgba(245, 158, 11, 0.28) !important;
+        transform: translateY(-2px);
+    }
+    
+    @keyframes btnShine {
+        0% { transform: translateX(-120%) skewX(-20deg); }
+        60% { transform: translateX(120%) skewX(-20deg); }
+        100% { transform: translateX(120%) skewX(-20deg); }
+    }
+
+    /* Mobile Responsiveness */
+    @media (max-width: 768px) {
+        .hero-title {
+            font-size: 2.5rem;
+        }
+        .hero-subtitle {
+            font-size: 1.05rem;
+            line-height: 1.6;
+            margin-bottom: 1.25rem;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        .hero-title {
+            font-size: 2rem;
+        }
+        .hero-subtitle {
+            font-size: 0.95rem;
+            line-height: 1.55;
+        }
+    }
+
+    @keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    .feature-icon {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Enhanced Pricing Cards */
+    .pricing-card {
+        border-radius: 16px;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border: 1px solid rgba(99, 102, 241, 0.1);
+    }
+
+    .pricing-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(99, 102, 241, 0.15);
+        border-color: rgba(99, 102, 241, 0.2);
+    }
+
+    .pricing-card.featured {
+        border: 2px solid #fbbf24;
+        transform: scale(1.05);
+        background: linear-gradient(135deg, #ffffff 0%, #fef3c7 100%);
+        box-shadow: 0 15px 35px rgba(251, 191, 36, 0.2);
+    }
+
+    .pricing-card.featured:hover {
+        transform: scale(1.05) translateY(-8px);
+        box-shadow: 0 25px 50px rgba(251, 191, 36, 0.3);
+    }
+
+    .pricing-card .card-body {
+        position: relative;
+        z-index: 2;
+    }
+
+    .pricing-card h3 {
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 1rem;
+    }
+
+    .pricing-card .display-6 {
+        font-weight: 800;
+        color: #6366f1;
+        margin-bottom: 1rem;
+    }
+
+    .pricing-card ul li {
+        color: #4b5563;
+        font-weight: 500;
+        transition: color 0.3s ease;
+    }
+
+    .pricing-card:hover ul li {
+        color: #374151;
+    }
+
+    .pricing-card .btn {
+        font-weight: 600;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+    }
+
+    .pricing-card .btn-primary {
+        background: linear-gradient(135deg, #6366f1, #5856eb);
+        border: none;
+        box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+    }
+
+    .pricing-card .btn-primary:hover {
+        background: linear-gradient(135deg, #5856eb, #4f46e5);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+    }
+
+    .pricing-card .btn-outline-primary {
+        border: 2px solid #6366f1;
+        color: #6366f1;
+        background: transparent;
+    }
+
+    .pricing-card .btn-outline-primary:hover {
+        background: #6366f1;
+        border-color: #6366f1;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    /* Enhanced Launch Offer Banner */
+    .launch-offer-banner {
+        position: relative;
+        overflow: hidden;
+        border-radius: 24px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        box-shadow: 0 20px 60px rgba(102, 126, 234, 0.3),
+                    0 0 80px rgba(118, 75, 162, 0.2),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        animation: pulseGlow 3s ease-in-out infinite;
+        margin: 0 auto;
+        max-width: 900px;
+    }
+    
+    @keyframes pulseGlow {
+        0%, 100% {
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.3),
+                        0 0 80px rgba(118, 75, 162, 0.2),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+        50% {
+            box-shadow: 0 25px 70px rgba(102, 126, 234, 0.4),
+                        0 0 100px rgba(118, 75, 162, 0.3),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+    }
+    
+    .launch-offer-content {
+        position: relative;
+        z-index: 2;
+        padding: 2.5rem 3rem;
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        color: white;
+    }
+    
+    .launch-offer-icon {
+        flex-shrink: 0;
+        width: 80px;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        backdrop-filter: blur(10px);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        animation: bounce 2s ease-in-out infinite;
+    }
+    
+    @keyframes bounce {
+        0%, 100% {
+            transform: translateY(0) scale(1);
+        }
+        50% {
+            transform: translateY(-10px) scale(1.05);
+        }
+    }
+    
+    .launch-offer-text {
+        flex: 1;
+    }
+    
+    .launch-offer-title {
+        font-size: 1.75rem;
+        font-weight: 800;
+        margin-bottom: 0.75rem;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+    
+    .launch-offer-subtitle {
+        font-size: 1.1rem;
+        font-weight: 500;
+        margin-bottom: 1.25rem;
+        opacity: 0.95;
+        line-height: 1.6;
+    }
+    
+    .launch-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.6rem 1.25rem;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        backdrop-filter: blur(10px);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        margin-right: 0.5rem;
+    }
+    
+    .launch-badge.savings {
+        background: rgba(255, 215, 0, 0.25);
+        color: #ffd700;
+        border-color: rgba(255, 215, 0, 0.4);
+    }
+</style>
+{% endblock %}
+
+{% block title %}{% if LANGUAGE_CODE == 'id' %}DIBS - Kirim Undangan Menakjubkan dalam 1 Menit{% else %}DIBS - Send Stunning Invitations in 1 Minute{% endif %}{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div id="particles-js-hero"></div>
+    <div class="container">
+        <div class="text-center mb-5">
+            <h1 class="hero-title">
+                {% if LANGUAGE_CODE == 'id' %}
+                    Buat <span style="background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900;">Undangan</span> Menakjubkan dalam 1 Menit
+                {% else %}
+                    Create <span style="background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900;">Stunning</span> Invitations in 1 Minute
+                {% endif %}
+            </h1>
+            <p class="hero-subtitle">
+                {% if LANGUAGE_CODE == 'id' %}
+                    DIBS memudahkan membuat <strong>undangan online</strong> — pilih tema, kustomisasi, dan langsung bagikan.
+                {% else %}
+                    DIBS lets you create <strong>online invitations</strong> — choose theme, customize, and share instantly.
+                {% endif %}
+            </p>
+            {% if user.is_authenticated %}
+                <a href="{% url 'events:event_create' %}" class="get-started-btn">
+                    {% if LANGUAGE_CODE == 'id' %}Buat Undangan{% else %}Create Invitation{% endif %}
+                </a>
+            {% else %}
+                <div class="d-flex gap-3 justify-content-center">
+                    <a href="{% url 'events:event_create' %}" class="cta-button-new">
+                        {% if LANGUAGE_CODE == 'id' %}Coba Tanpa Daftar{% else %}Try Without Signup{% endif %}
+                    </a>
+                    <a href="{% url 'account_signup' %}" class="get-started-btn">
+                        {% if LANGUAGE_CODE == 'id' %}Daftar{% else %}Sign Up{% endif %}
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="py-5" style="background-color: #fff; position: relative;">
+    <div class="container">
+        <h2 class="text-center mb-5">{% if LANGUAGE_CODE == 'id' %}Semua yang Anda Butuhkan untuk Undangan Online{% else %}Everything You Need for Online Invitations{% endif %}</h2>
+        
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-palette fs-1 text-primary"></i>
+                        </div>
+                        <h3 class="h4 mb-3">{% if LANGUAGE_CODE == 'id' %}Tema Menarik{% else %}Beautiful Themes{% endif %}</h3>
+                        <p class="text-secondary mb-0">{% if LANGUAGE_CODE == 'id' %}Pilih dari koleksi tema undangan yang indah untuk berbagai jenis acara. Desain modern dan elegan.{% else %}Choose from our collection of beautiful invitation themes for various event types. Modern and elegant designs.{% endif %}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-qr-code fs-1 text-primary"></i>
+                        </div>
+                        <h3 class="h4 mb-3">{% if LANGUAGE_CODE == 'id' %}QR Code{% else %}QR Code{% endif %}</h3>
+                        <p class="text-secondary mb-0">{% if LANGUAGE_CODE == 'id' %}Generate QR code untuk undangan Anda. Mudah dibagikan dan diakses oleh tamu.{% else %}Generate QR code for your invitations. Easy to share and access by guests.{% endif %}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-people fs-1 text-primary"></i>
+                        </div>
+                        <h3 class="h4 mb-3">{% if LANGUAGE_CODE == 'id' %}RSVP Tracking{% else %}RSVP Tracking{% endif %}</h3>
+                        <p class="text-secondary mb-0">{% if LANGUAGE_CODE == 'id' %}Pantau konfirmasi kehadiran tamu secara real-time. Kelola daftar tamu dengan mudah.{% else %}Track guest attendance confirmations in real-time. Manage guest lists easily.{% endif %}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-share fs-1 text-primary"></i>
+                        </div>
+                        <h3 class="h4 mb-3">{% if LANGUAGE_CODE == 'id' %}Mudah Dibagikan{% else %}Easy Sharing{% endif %}</h3>
+                        <p class="text-secondary mb-0">{% if LANGUAGE_CODE == 'id' %}Bagikan undangan Anda di media sosial dengan satu klik. Jangkau lebih banyak tamu.{% else %}Share your invitations on social media with one click. Reach more guests.{% endif %}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Pricing Section -->
+<section id="pricing" class="py-5" style="background-color: #fff; position: relative;">
+    <div class="container">
+        <h2 class="text-center mb-5">{% if LANGUAGE_CODE == 'id' %}Harga Sederhana, Satu Kali Bayar{% else %}Simple, One-Time Pricing{% endif %}</h2>
+        
+        <!-- Enhanced Launch Offer Banner -->
+        <div class="launch-offer-banner mb-5">
+            <div class="launch-offer-content">
+                <div class="launch-offer-icon">
+                    <i class="bi bi-lightning-charge-fill fs-1"></i>
+                </div>
+                <div class="launch-offer-text">
+                    <h3 class="launch-offer-title">
+                        <i class="bi bi-gift-fill me-2"></i>
+                        {% if LANGUAGE_CODE == 'id' %}Penawaran Launch Terbatas{% else %}Limited Time Launch Offer{% endif %}
+                    </h3>
+                    <p class="launch-offer-subtitle">
+                        {% if LANGUAGE_CODE == 'id' %}Bayar Sekali, Miliki Selamanya! Tidak Ada Biaya Bulanan - Akses Seumur Hidup ke Semua Fitur{% else %}Pay Once, Own Forever! No Monthly Fees - Lifetime Access to All Features{% endif %}
+                    </p>
+                    <div>
+                        <span class="launch-badge savings">
+                            <i class="bi bi-piggy-bank-fill me-1"></i>
+                            {% if LANGUAGE_CODE == 'id' %}Hemat Ribuan{% else %}Save Thousands{% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 pricing-card">
+                    <div class="card-body p-4">
+                        <h3 class="text-center mb-4">{% if LANGUAGE_CODE == 'id' %}Gratis{% else %}Free{% endif %}</h3>
+                        <div class="display-6 text-center mb-4">Rp 0</div>
+                        <ul class="list-unstyled mb-4">
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>{% if LANGUAGE_CODE == 'id' %}1 undangan{% else %}1 invitation{% endif %}</li>
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>{% if LANGUAGE_CODE == 'id' %}1 tema sederhana{% else %}1 simple theme{% endif %}</li>
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>{% if LANGUAGE_CODE == 'id' %}Watermark pada undangan{% else %}Watermark on invitations{% endif %}</li>
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>{% if LANGUAGE_CODE == 'id' %}Tanpa tracking RSVP{% else %}No RSVP tracking{% endif %}</li>
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>{% if LANGUAGE_CODE == 'id' %}Tanpa galeri foto{% else %}No photo gallery{% endif %}</li>
+                        </ul>
+                        <div class="d-grid">
+                            {% if user.is_authenticated %}
+                                <a href="{% url 'events:event_create' %}" class="btn btn-outline-primary">{% if LANGUAGE_CODE == 'id' %}Mulai{% else %}Get Started{% endif %}</a>
+                            {% else %}
+                                <a href="{% url 'account_signup' %}" class="btn btn-outline-primary">{% if LANGUAGE_CODE == 'id' %}Mulai{% else %}Get Started{% endif %}</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 pricing-card featured">
+                    <div class="card-body p-4">
+                        <h3 class="text-center mb-4">{% if LANGUAGE_CODE == 'id' %}Basic{% else %}Basic{% endif %}</h3>
+                        <div class="display-6 text-center mb-4">
+                            <span style="text-decoration: line-through; color: #999; font-size: 0.7em;">Rp 99.000</span><br>
+                            <span style="color: #f59e0b;">Rp 49.000</span>
+                        </div>
+                        <div class="text-center mb-3">
+                            <span class="badge bg-success">{% if LANGUAGE_CODE == 'id' %}SEUMUR HIDUP{% else %}LIFETIME{% endif %}</span>
+                            <br><br>
+                            <span class="badge bg-warning text-dark">{% if LANGUAGE_CODE == 'id' %}Penawaran Launch{% else %}Launch Offer{% endif %}</span>
+                        </div>
+                        <ul class="list-unstyled mb-4">
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>{% if LANGUAGE_CODE == 'id' %}Hapus watermark{% else %}Remove watermark{% endif %}</li>
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>{% if LANGUAGE_CODE == 'id' %}5-8 tema premium{% else %}5-8 premium themes{% endif %}</li>
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>{% if LANGUAGE_CODE == 'id' %}Hingga 2 foto{% else %}Up to 2 photos{% endif %}</li>
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>{% if LANGUAGE_CODE == 'id' %}Kustomisasi dasar{% else %}Basic customization{% endif %}</li>
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>{% if LANGUAGE_CODE == 'id' %}RSVP tracking{% else %}RSVP tracking{% endif %}</li>
+                        </ul>
+                        <div class="d-grid">
+                            {% if user.is_authenticated %}
+                                <a href="#" class="btn btn-primary">{% if LANGUAGE_CODE == 'id' %}Upgrade ke Basic{% else %}Upgrade to Basic{% endif %}</a>
+                            {% else %}
+                                <a href="{% url 'account_signup' %}" class="btn btn-primary">{% if LANGUAGE_CODE == 'id' %}Upgrade ke Basic{% else %}Upgrade to Basic{% endif %}</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 pricing-card">
+                    <div class="card-body p-4">
+                        <h3 class="text-center mb-4">{% if LANGUAGE_CODE == 'id' %}Premium{% else %}Premium{% endif %}</h3>
+                        <div class="display-6 text-center mb-4">Rp 99.000</div>
+                        <div class="text-center mb-3">
+                            <span class="badge bg-success">{% if LANGUAGE_CODE == 'id' %}SEUMUR HIDUP{% else %}LIFETIME{% endif %}</span>
+                        </div>
+                        <ul class="list-unstyled mb-4">
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>{% if LANGUAGE_CODE == 'id' %}Semua fitur Basic{% else %}All Basic features{% endif %}</li>
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>{% if LANGUAGE_CODE == 'id' %}Semua tema terbuka{% else %}All themes unlocked{% endif %}</li>
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>{% if LANGUAGE_CODE == 'id' %}Foto tanpa batas{% else %}Unlimited photos{% endif %}</li>
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>{% if LANGUAGE_CODE == 'id' %}RSVP tracking lengkap{% else %}Full RSVP tracking{% endif %}</li>
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>{% if LANGUAGE_CODE == 'id' %}Fitur guestbook{% else %}Guestbook functionality{% endif %}</li>
+                            <li class="mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>{% if LANGUAGE_CODE == 'id' %}Musik latar{% else %}Background music{% endif %}</li>
+                        </ul>
+                        <div class="d-grid">
+                            {% if user.is_authenticated %}
+                                <a href="#" class="btn btn-primary">{% if LANGUAGE_CODE == 'id' %}Upgrade ke Premium{% else %}Upgrade to Premium{% endif %}</a>
+                            {% else %}
+                                <a href="{% url 'account_signup' %}" class="btn btn-primary">{% if LANGUAGE_CODE == 'id' %}Upgrade ke Premium{% else %}Upgrade to Premium{% endif %}</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+<script>
+particlesJS('particles-js-hero', {
+    particles: {
+        number: {
+            value: 80,
+            density: {
+                enable: true,
+                value_area: 800
+            }
+        },
+        color: {
+            value: '#6366f1'
+        },
+        shape: {
+            type: 'circle'
+        },
+        opacity: {
+            value: 0.5,
+            random: true,
+            anim: {
+                enable: true,
+                speed: 1,
+                opacity_min: 0.1,
+                sync: false
+            }
+        },
+        size: {
+            value: 3,
+            random: true,
+            anim: {
+                enable: true,
+                speed: 2,
+                size_min: 0.1,
+                sync: false
+            }
+        },
+        line_linked: {
+            enable: true,
+            distance: 150,
+            color: '#6366f1',
+            opacity: 0.2,
+            width: 1
+        },
+        move: {
+            enable: true,
+            speed: 2,
+            direction: 'none',
+            random: true,
+            straight: false,
+            out_mode: 'out',
+            bounce: false,
+            attract: {
+                enable: true,
+                rotateX: 600,
+                rotateY: 1200
+            }
+        }
+    },
+    interactivity: {
+        detect_on: 'canvas',
+        events: {
+            onhover: {
+                enable: true,
+                mode: 'grab'
+            },
+            onclick: {
+                enable: true,
+                mode: 'push'
+            },
+            resize: true
+        },
+        modes: {
+            grab: {
+                distance: 140,
+                line_linked: {
+                    opacity: 0.5
+                }
+            },
+            push: {
+                particles_nb: 4
+            }
+        }
+    },
+    retina_detect: true
+});
+</script>
+{% endblock %}

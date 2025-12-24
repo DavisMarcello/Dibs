@@ -1,0 +1,268 @@
+{% extends 'antrian/base.html' %}
+
+{% block title %}Staff - {{ queue.name|default:"Dibs" }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .staff-display {
+        text-align: center;
+        padding: 3rem 0;
+    }
+    
+    .current-number-display {
+        font-size: 6rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 2rem 0;
+    }
+    
+    .next-number-display {
+        font-size: 3rem;
+        font-weight: 600;
+        color: #64748b;
+        margin: 1rem 0;
+    }
+    
+    .next-btn {
+        font-size: 2rem;
+        padding: 1.5rem 4rem;
+        min-height: 80px;
+        font-weight: 700;
+        margin: 2rem 0;
+    }
+    
+    .reset-btn {
+        font-size: 1.25rem;
+        padding: 1rem 2rem;
+    }
+    
+    .qr-code-section {
+        margin-top: 3rem;
+        padding: 2rem;
+        background-color: #f8f9fa;
+        border-radius: 10px;
+    }
+    
+    @media (max-width: 768px) {
+        .current-number-display {
+            font-size: 4rem;
+        }
+        
+        .next-number-display {
+            font-size: 2rem;
+        }
+        
+        .next-btn {
+            font-size: 1.75rem;
+            padding: 1.25rem 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            {% if queue.name %}
+            <h2 class="text-center mb-4">{{ queue.name }}</h2>
+            {% endif %}
+            
+            <div class="staff-display">
+                <!-- Current Number -->
+                <div class="mb-4">
+                    <p class="text-muted mb-2">Sekarang dilayani:</p>
+                    <div class="current-number-display" id="currentNumber">
+                        #{{ queue.current_number|default:"0" }}
+                    </div>
+                </div>
+                
+                <!-- Next Number -->
+                {% if next_number %}
+                <div class="mb-4">
+                    <p class="text-muted mb-2">Berikutnya:</p>
+                    <div class="next-number-display" id="nextNumber">
+                        #{{ next_number }}
+                    </div>
+                </div>
+                {% else %}
+                <div class="mb-4">
+                    <p class="text-muted">Tidak ada nomor antrian lagi</p>
+                </div>
+                {% endif %}
+                
+                <!-- Next Button -->
+                <div class="mt-5">
+                    <button class="btn btn-primary btn-lg next-btn w-100" id="nextBtn" 
+                            {% if not next_number %}disabled{% endif %}>
+                        <i class="bi bi-arrow-right-circle me-2"></i>Next
+                    </button>
+                </div>
+                
+                <!-- Reset Button -->
+                <div class="mt-3">
+                    <button class="btn btn-outline-danger reset-btn" id="resetBtn">
+                        <i class="bi bi-arrow-clockwise me-2"></i>Reset Antrian
+                    </button>
+                </div>
+            </div>
+            
+            <!-- QR Code Section -->
+            <div class="qr-code-section">
+                <h5 class="mb-3">QR Code Antrian</h5>
+                <p class="text-muted mb-3">Cetak QR code ini dan tempel di tempat Anda. Pelanggan akan scan untuk mendapatkan nomor antrian.</p>
+                <div class="text-center">
+                    <img src="{% url 'generate_qr_code' queue.id %}" alt="QR Code" class="img-fluid" style="max-width: 300px;">
+                    <div class="mt-3">
+                        <a href="{% url 'generate_qr_code' queue.id %}" download class="btn btn-outline-primary">
+                            <i class="bi bi-download me-2"></i>Download QR Code
+                        </a>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <small class="text-muted">Link antrian: <a href="{% url 'queue_view' queue.id %}" target="_blank">{{ request.build_absolute_uri|slice:":-1" }}{% url 'queue_view' queue.id %}</a></small>
+                </div>
+            </div>
+            
+            <!-- Customer View Link -->
+            <div class="text-center mt-4">
+                <a href="{% url 'queue_view' queue.id %}" target="_blank" class="btn btn-outline-secondary">
+                    <i class="bi bi-eye me-2"></i>Lihat Halaman Pelanggan
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reset Confirmation Modal -->
+<div class="modal fade" id="resetModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Konfirmasi Reset</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Apakah Anda yakin ingin mereset antrian? Semua nomor antrian akan dihapus dan dimulai dari awal.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-danger" id="confirmResetBtn">Ya, Reset</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Next button handler
+document.getElementById('nextBtn').addEventListener('click', function() {
+    this.disabled = true;
+    this.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Memproses...';
+    
+    fetch('{% url "next_number_api" queue.id %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRFToken': '{{ csrf_token }}'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('currentNumber').textContent = '#' + data.current_number;
+            if (data.next_number) {
+                document.getElementById('nextNumber').textContent = '#' + data.next_number;
+                this.disabled = false;
+                this.innerHTML = '<i class="bi bi-arrow-right-circle me-2"></i>Next';
+            } else {
+                document.getElementById('nextNumber').parentElement.innerHTML = '<p class="text-muted">Tidak ada nomor antrian lagi</p>';
+                this.disabled = true;
+                this.innerHTML = '<i class="bi bi-arrow-right-circle me-2"></i>Next';
+            }
+        } else {
+            alert(data.message || 'Terjadi kesalahan');
+            this.disabled = false;
+            this.innerHTML = '<i class="bi bi-arrow-right-circle me-2"></i>Next';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Terjadi kesalahan. Silakan coba lagi.');
+        this.disabled = false;
+        this.innerHTML = '<i class="bi bi-arrow-right-circle me-2"></i>Next';
+    });
+});
+
+// Reset button handler
+const resetModal = new bootstrap.Modal(document.getElementById('resetModal'));
+document.getElementById('resetBtn').addEventListener('click', function() {
+    resetModal.show();
+});
+
+document.getElementById('confirmResetBtn').addEventListener('click', function() {
+    this.disabled = true;
+    this.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Mereset...';
+    
+    fetch('{% url "reset_queue_api" queue.id %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRFToken': '{{ csrf_token }}'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            resetModal.hide();
+            location.reload();
+        } else {
+            alert(data.message || 'Terjadi kesalahan');
+            this.disabled = false;
+            this.innerHTML = 'Ya, Reset';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Terjadi kesalahan. Silakan coba lagi.');
+        this.disabled = false;
+        this.innerHTML = 'Ya, Reset';
+    });
+});
+
+// Auto-refresh every 3 seconds to show new tickets
+function refreshStatus() {
+    fetch('{% url "queue_status_api" queue.id %}')
+        .then(response => response.json())
+        .then(data => {
+            const current = parseInt(document.getElementById('currentNumber').textContent.replace('#', ''));
+            if (data.current_number !== current) {
+                document.getElementById('currentNumber').textContent = '#' + data.current_number;
+                
+                // Update next number
+                if (data.current_number < data.last_issued_number) {
+                    const nextNum = data.current_number + 1;
+                    if (!document.getElementById('nextNumber')) {
+                        const nextDiv = document.createElement('div');
+                        nextDiv.className = 'mb-4';
+                        nextDiv.innerHTML = '<p class="text-muted mb-2">Berikutnya:</p><div class="next-number-display" id="nextNumber">#' + nextNum + '</div>';
+                        document.getElementById('currentNumber').parentElement.after(nextDiv);
+                    } else {
+                        document.getElementById('nextNumber').textContent = '#' + nextNum;
+                    }
+                    document.getElementById('nextBtn').disabled = false;
+                } else {
+                    if (document.getElementById('nextNumber')) {
+                        document.getElementById('nextNumber').parentElement.innerHTML = '<p class="text-muted">Tidak ada nomor antrian lagi</p>';
+                    }
+                    document.getElementById('nextBtn').disabled = true;
+                }
+            }
+        })
+        .catch(error => console.error('Error refreshing status:', error));
+}
+
+// Start auto-refresh
+setInterval(refreshStatus, 3000);
+</script>
+{% endblock %}
+
